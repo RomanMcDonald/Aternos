@@ -23,10 +23,12 @@ var maxrandom = 5; // 0-5 seconds added to movement interval (randomly)
 var host = data["ip"];
 var username = data["name"]
 var nightskip = data["auto-night-skip"]
+var version = data["version"];
 
 const bot = mineflayer.createBot({
     host: host,
     port: data["port"],
+    version: version,
     username: username,
     logErrors: false
 })
@@ -41,16 +43,10 @@ bot.loadPlugin(cmd)
 
 bot.on('login', function () {
     console.log("Trying to login")
-    if (data["login-enabled"] == "true") {
-        bot.chat(data["login-cmd"])
-        setTimeout(bot.chat(data["register-cmd"]), 2000);
-       
-    }
     for (let i = 0; i < 10; i++) {
         task(i);
     }
     console.log("Logged In")
-    bot.chat("hello");
 });
 
 function task(i) {
@@ -104,12 +100,24 @@ bot.on('time', function (time) {
 
 bot.on('spawn', function () {
     connected = 1;
+    if (data["login-enabled"] == "true") {
+        // Menunggu 2 detik setelah spawn sebelum mengirim command register/login
+        setTimeout(() => {
+            bot.chat(data["register-cmd"]);
+            bot.chat(data["login-cmd"]);
+        }, 2000);
+    }
+    setTimeout(() => bot.chat("hello"), 3000);
 });
 
 bot.on('death', function () {
     death++;
     bot.emit("respawn")
 });
+
+bot.on('kicked', (reason) => console.log("Bot di-kick dari server:", reason));
+bot.on('error', (err) => console.log("Terjadi error:", err));
+bot.on('end', () => console.log("Bot terputus dari server."));
 
 
 
