@@ -30,7 +30,8 @@ const bot = mineflayer.createBot({
     port: data["port"],
     version: version,
     username: username,
-    logErrors: false
+    auth: 'offline',
+    logErrors: true
 })
 let death = 0;
 let simp = 0;
